@@ -1,0 +1,270 @@
+/* ============================================
+   SCAVENGER SURVIVOR - Retro CRT Terminal Style
+   ============================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Courier New', monospace;
+    background-color: #000000;
+    color: #00ff41;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Backdrop overlay */
+body::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(ellipse at center, rgba(0, 40, 0, 0.3) 0%, rgba(0, 0, 0, 0.95) 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* CRT Scanlines Effect */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(0deg,
+            rgba(0, 0, 0, 0.15),
+            rgba(0, 0, 0, 0.15) 1px,
+            transparent 1px,
+            transparent 2px);
+    pointer-events: none;
+    z-index: 1000;
+}
+
+/* Main Container - Popup Style */
+#game-container {
+    width: 95%;
+    max-width: 1000px;
+    min-height: 600px;
+    max-height: 90vh;
+    border: 3px solid #00ff41;
+    background-color: rgba(5, 10, 5, 0.98);
+    box-shadow:
+        0 0 30px rgba(0, 255, 65, 0.4),
+        0 0 60px rgba(0, 255, 65, 0.2),
+        inset 0 0 100px rgba(0, 255, 65, 0.03);
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    border-radius: 4px;
+}
+
+/* CRT Glow Effect */
+#game-container::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(ellipse at center, rgba(0, 255, 65, 0.05) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+/* Header Stats */
+#stats-bar {
+    border-bottom: 2px solid #00ff41;
+    padding: 15px;
+    font-size: 13px;
+    text-shadow: 0 0 5px #00ff41;
+    line-height: 1.6;
+}
+
+.stat-line {
+    margin-bottom: 5px;
+}
+
+.amber {
+    color: #ffb000;
+    text-shadow: 0 0 5px #ffb000;
+}
+
+.red {
+    color: #ff3333;
+    text-shadow: 0 0 5px #ff3333;
+}
+
+/* Main Game Log */
+#game-log {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 20px;
+    font-size: 14px;
+    line-height: 1.8;
+    text-shadow: 0 0 3px #00ff41;
+}
+
+#game-log::-webkit-scrollbar {
+    width: 10px;
+}
+
+#game-log::-webkit-scrollbar-track {
+    background: #0d1117;
+}
+
+#game-log::-webkit-scrollbar-thumb {
+    background: #00ff41;
+    border: 1px solid #0d1117;
+}
+
+.log-title {
+    font-size: 16px;
+    color: #ffb000;
+    margin-bottom: 10px;
+    text-shadow: 0 0 5px #ffb000;
+}
+
+.log-section {
+    margin-bottom: 15px;
+}
+
+.separator {
+    border-bottom: 1px solid #00ff41;
+    margin: 15px 0;
+    opacity: 0.5;
+}
+
+/* Control Panel */
+#control-panel {
+    border-top: 2px solid #00ff41;
+    padding: 15px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+button {
+    background-color: transparent;
+    color: #00ff41;
+    border: 2px solid #00ff41;
+    padding: 10px 20px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    cursor: pointer;
+    text-shadow: 0 0 3px #00ff41;
+    transition: all 0.2s;
+    flex: 1 1 auto;
+    min-width: 120px;
+}
+
+button:hover {
+    background-color: #00ff41;
+    color: #0d1117;
+    text-shadow: none;
+    box-shadow: 0 0 10px #00ff41;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+button.amber {
+    border-color: #ffb000;
+    color: #ffb000;
+    text-shadow: 0 0 3px #ffb000;
+}
+
+button.amber:hover {
+    background-color: #ffb000;
+    color: #0d1117;
+    box-shadow: 0 0 10px #ffb000;
+}
+
+button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+button:disabled:hover {
+    background-color: transparent;
+    color: #00ff41;
+    text-shadow: 0 0 3px #00ff41;
+    box-shadow: none;
+}
+
+/* List Items */
+.item-list {
+    list-style: none;
+    margin: 10px 0;
+}
+
+.item-list li {
+    padding: 5px 0;
+    border-left: 3px solid transparent;
+    padding-left: 10px;
+    margin-bottom: 5px;
+}
+
+.item-list li:hover {
+    border-left-color: #ffb000;
+    background-color: rgba(255, 176, 0, 0.1);
+}
+
+/* Progress Bar */
+.progress-bar {
+    display: inline-block;
+    width: 100px;
+    height: 10px;
+    border: 1px solid #00ff41;
+    position: relative;
+    margin: 0 5px;
+    vertical-align: middle;
+}
+
+.progress-fill {
+    height: 100%;
+    background-color: #00ff41;
+    box-shadow: 0 0 5px #00ff41;
+}
+
+/* Icon */
+.icon {
+    display: inline-block;
+    margin-right: 5px;
+}
+
+/* Responsive Design */
+@media (max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+
+    #stats-bar,
+    #game-log,
+    #control-panel {
+        padding: 10px;
+    }
+
+    button {
+        font-size: 11px;
+        padding: 8px 12px;
+        min-width: 100px;
+    }
+
+    #game-log {
+        font-size: 12px;
+        max-height: 350px;
+    }
+}
