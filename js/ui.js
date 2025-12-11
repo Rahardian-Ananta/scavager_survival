@@ -47,70 +47,8 @@ function showMainMenu() {
 }
 
 function showDailyScreen() {
-    gameState.currentScreen = 'daily';
-    clearLog();
-    clearControls();
-
-    log(`🗺️ HARI KE-${gameState.day} - Pukul 08:00`, 'amber');
-    log('───────────────────────────────────');
-
-    // Show current location
-    if (gameState.lastLocation && gameState.lastLocation.cityId && gameState.lastLocation.districtId) {
-        const city = WORLD_DATA[gameState.lastLocation.cityId];
-        const district = city.districts[gameState.lastLocation.districtId];
-        log(`\n📍 LOKASI SAAT INI:`, 'amber');
-        log(`🔍 ${city.name.toUpperCase()}`);
-        log(`   WILAYAH: ${district.name}`);
-    }
-
-    if (gameState.currentEvent) {
-        log(`\n🎲 EVENT HARI INI: ${gameState.currentEvent.name}`, 'amber');
-        log(gameState.currentEvent.description);
-
-        if (gameState.currentEvent.effects.requireMedicine) {
-            const hasMedicine = gameState.inventory.includes('medicine');
-            if (!hasMedicine) {
-                gameState.health += gameState.currentEvent.effects.healthPenalty;
-                log(`❤️ Kesehatan: ${gameState.currentEvent.effects.healthPenalty}`, 'red');
-            } else {
-                log('✓ Anda menggunakan obat untuk mencegah sakit', 'amber');
-                const medIdx = gameState.inventory.indexOf('medicine');
-                gameState.inventory.splice(medIdx, 1);
-                gameState.inventoryWeight -= ITEM_DATA.medicine.weight;
-            }
-        }
-    }
-
-    log(`\n📊 STATUS:`);
-    log(`💰 Uang: $${gameState.money}`);
-    log(`❤️ Kesehatan: ${gameState.health}/100`);
-    log(`🍞 Makanan: ${gameState.food} hari`);
-    log(`💧 Air: ${gameState.water} hari`);
-
-    const vehicle = VEHICLE_DATA[gameState.currentVehicle];
-    log(`\n🚗 KENDARAAN:`);
-    log(`${vehicle.icon} ${vehicle.name}`);
-    log(`📦 Inventory: ${gameState.inventory.length} item (${gameState.inventoryWeight.toFixed(1)}/${vehicle.capacity}kg)`);
-    log(`⛽ Bensin: ${gameState.fuel}L`);
-
-    updateStatsBar();
-
-    // Direct access to current location instead of world map
-    if (gameState.lastLocation && gameState.lastLocation.cityId && gameState.lastLocation.districtId) {
-        addButton('🔍 Ke Lokasi Saat Ini', () => showCurrentLocation());
-    } else {
-        // Fallback if no location set
-        addButton('🗺️ Jelajahi', () => showWorldMap());
-    }
-
-    addButton('📊 Status', () => showStatus(() => showDailyScreen()));
-    addButton('📦 Inventory', () => showInventoryWithReturn(() => showDailyScreen()));
-    addButton('💤 Istirahat', () => showRestUI('daily', () => showDailyScreen()));
-    addButton('⏭️ Skip Hari', () => {
-        if (confirm('Akhiri hari ini dan lanjut ke hari berikutnya?')) {
-            startNewDay();
-        }
-    }, 'amber');
+    // Directly show current location instead of daily screen
+    showCurrentLocation();
 }
 
 function showWorldMap() {
@@ -224,6 +162,11 @@ function showSpotList(cityId, districtId) {
             log(`${idx + 1}. 🏪 ${spot.name}`);
             log(`   Type: TOKO/SHELTER`);
             log('');
+        } else if (spot.type === 'transit') {
+            log(`${idx + 1}. 🚗 ${spot.name}`);
+            log(`   Type: PERJALANAN`);
+            log(`   Tujuan: ${spot.destination}`);
+            log('');
         } else {
             const progress = gameState.exploredSpots[key];
             const percent = progress ? Math.floor((progress.discovered / spot.totalItems) * 100) : 0;
@@ -288,7 +231,7 @@ function showCurrentLocation() {
     log(`🔍 ${city.name.toUpperCase()}`, 'amber');
     log(`      WILAYAH: ${district.name}`, 'amber');
     log('═══════════════════════════════════════════');
-    log(`SPOT ${gameState.lastLocation.spotOffset + 1}/${spots.length}\\n`);
+    log(`SPOT ${gameState.lastLocation.spotOffset + 1}/${spots.length}\n`);
 
     // Display current spot info
     if (currentSpot.type === 'shop') {
@@ -351,8 +294,6 @@ function showCurrentLocation() {
 
     // Global navigation
     addGlobalNavigation('current_location');
-
-    addButton('[B] Kembali ke Daily', () => showDailyScreen());
 }
 
 function showMarket() {

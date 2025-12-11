@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scavenger Survivor - Cheat Tool</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1a1a1a;
+            color: #00ff41;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #ff9800;
+            text-shadow: 0 0 10px #ff9800;
+        }
+        .container {
+            background: #2a2a2a;
+            border: 2px solid #00ff41;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        button {
+            background: #00ff41;
+            color: #1a1a1a;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            margin: 10px 5px;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #00cc33;
+            transform: scale(1.05);
+        }
+        button.danger {
+            background: #ff4444;
+            color: white;
+        }
+        button.danger:hover {
+            background: #cc0000;
+        }
+        .info {
+            background: #333;
+            padding: 15px;
+            border-left: 4px solid #00ff41;
+            margin: 10px 0;
+        }
+        .warning {
+            background: #443300;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .success {
+            background: #003300;
+            border-left: 4px solid #00ff41;
+            padding: 15px;
+            margin: 10px 0;
+            display: none;
+        }
+        code {
+            background: #1a1a1a;
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: #ff9800;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .stat-item {
+            background: #1a1a1a;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .stat-label {
+            color: #888;
+            font-size: 12px;
+        }
+        .stat-value {
+            color: #00ff41;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎮 SCAVENGER SURVIVOR - CHEAT TOOL</h1>
+    
+    <div class="container">
+        <div class="warning">
+            ⚠️ <strong>PERINGATAN:</strong> Tool ini akan menghapus save game yang ada dan menggantinya dengan data testing!
+        </div>
+
+        <div class="info">
+            <h3>📊 Data Testing yang Akan Diinjeksi:</h3>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-label">Hari</div>
+                    <div class="stat-value">15</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Uang</div>
+                    <div class="stat-value">$500</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Kesehatan</div>
+                    <div class="stat-value">80/100</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Makanan</div>
+                    <div class="stat-value">5 hari</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Air</div>
+                    <div class="stat-value">5 hari</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Kendaraan</div>
+                    <div class="stat-value">🏍️ Motor</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Bensin</div>
+                    <div class="stat-value">25L</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Lokasi</div>
+                    <div class="stat-value">Surabaya Downtown</div>
+                </div>
+            </div>
+
+            <h4>📦 Inventory (15 item):</h4>
+            <ul>
+                <li>🔩 Besi Tua x3</li>
+                <li>🔌 Kabel Tembaga x2</li>
+                <li>⚙️ Komponen Mesin x2</li>
+                <li>🔋 Aki x2</li>
+                <li>💊 Obat x2</li>
+                <li>⛽ Bensin (10L) x2</li>
+                <li>🔧 Obeng x1</li>
+                <li>🔦 Senter x1</li>
+            </ul>
+
+            <h4>🏠 Shelter:</h4>
+            <ul>
+                <li>Surabaya: Sewa mingguan (5 hari tersisa)</li>
+            </ul>
+
+            <h4>🗺️ Eksplorasi:</h4>
+            <ul>
+                <li>Beberapa lokasi sudah dijelajahi sebagian (~30-50%)</li>
+                <li>Akses ke semua kota (Surabaya, Jakarta, Bandung)</li>
+            </ul>
+        </div>
+
+        <div class="success" id="successMsg">
+            ✅ <strong>BERHASIL!</strong> Data testing telah diinjeksi. Silakan buka <code>index.html</code> untuk memulai testing.
+        </div>
+
+        <div style="text-align: center; margin-top: 20px;">
+            <button onclick="injectTestData()">🚀 INJECT DATA TESTING</button>
+            <button class="danger" onclick="clearOnly()">🗑️ HAPUS SAVE SAJA</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <h3>📝 Instruksi Penggunaan:</h3>
+        <ol>
+            <li>Klik tombol <strong>"INJECT DATA TESTING"</strong></li>
+            <li>Buka <code>index.html</code> di browser</li>
+            <li>Klik <strong>"Lanjutkan"</strong> untuk load data testing</li>
+            <li>Mulai testing fitur-fitur game</li>
+        </ol>
+
+        <div class="info">
+            💡 <strong>Tips:</strong> Data ini dirancang untuk testing yang seimbang - tidak terlalu kuat tapi cukup untuk menguji semua fitur termasuk transit, eksplorasi, dan trading.
+        </div>
+    </div>
+
+    <script>
+        function injectTestData() {
+            // Clear existing save
+            localStorage.removeItem('scavenger_survivor_save');
+
+            // Create balanced test data
+            const testData = {
+                // Player stats - moderate
+                day: 15,
+                money: 500,
+                health: 80,
+                food: 5,
+                water: 5,
+
+                // Inventory - some useful items
+                inventory: [
+                    'scrap_metal', 'scrap_metal', 'scrap_metal',
+                    'copper_wire', 'copper_wire',
+                    'engine_part', 'engine_part',
+                    'battery', 'battery',
+                    'medicine', 'medicine',
+                    'fuel_can', 'fuel_can',
+                    'screwdriver',
+                    'flashlight'
+                ],
+                inventoryWeight: 82, // Calculated based on items
+
+                // Vehicle - motorcycle (good for testing transit)
+                currentVehicle: 'motorcycle',
+                fuel: 25,
+                vehicleProjects: [],
+
+                // Location - Surabaya Downtown
+                currentCity: 'surabaya',
+                currentDistrict: 'downtown',
+                currentSpot: null,
+
+                lastLocation: {
+                    cityId: 'surabaya',
+                    districtId: 'downtown',
+                    screen: 'spot_list',
+                    spotOffset: 0
+                },
+
+                // Exploration - some spots partially explored
+                exploredSpots: generateExploredSpots(),
+
+                // Game flow
+                currentScreen: 'daily',
+                timeOfDay: 'morning',
+                currentEvent: null,
+
+                // Market prices - base prices
+                marketPrices: {
+                    scrap_metal: 8, copper_wire: 12, plastic: 5, wood: 6,
+                    engine_part: 25, battery: 20, tire: 15, chain: 10,
+                    food: 5, water: 3, medicine: 20, fuel_can: 15,
+                    screwdriver: 15, saw: 25, flashlight: 10,
+                    generator: 300, medical_kit: 150, radio: 200
+                },
+                marketDemand: {
+                    scrap_metal: 1.0, copper_wire: 1.0, plastic: 1.0, wood: 1.0,
+                    engine_part: 1.0, battery: 1.0, tire: 1.0, chain: 1.0,
+                    food: 1.0, water: 1.0, medicine: 1.0, fuel_can: 1.0,
+                    screwdriver: 1.0, saw: 1.0, flashlight: 1.0,
+                    generator: 1.0, medical_kit: 1.0, radio: 1.0
+                },
+
+                // Shelter - rented in Surabaya
+                shelters: {
+                    surabaya: { 
+                        rented: true, 
+                        rentType: 'weekly', 
+                        rentDue: 5, 
+                        unpaidDays: 0, 
+                        storage: [], 
+                        storageWeight: 0 
+                    },
+                    jakarta: { 
+                        rented: false, 
+                        rentType: 'daily', 
+                        rentDue: 0, 
+                        unpaidDays: 0, 
+                        storage: [], 
+                        storageWeight: 0 
+                    },
+                    bandung: { 
+                        rented: false, 
+                        rentType: 'daily', 
+                        rentDue: 0, 
+                        unpaidDays: 0, 
+                        storage: [], 
+                        storageWeight: 0 
+                    }
+                },
+
+                // City shops
+                cityShops: {
+                    surabaya: { inventory: [], lastRestock: 15 },
+                    jakarta: { inventory: [], lastRestock: 15 },
+                    bandung: { inventory: [], lastRestock: 15 }
+                }
+            };
+
+            // Save to localStorage
+            localStorage.setItem('scavenger_survivor_save', JSON.stringify(testData));
+
+            // Show success message
+            document.getElementById('successMsg').style.display = 'block';
+            
+            setTimeout(() => {
+                alert('✅ Data testing berhasil diinjeksi!\n\nSilakan buka index.html dan klik "Lanjutkan"');
+            }, 100);
+        }
+
+        function generateExploredSpots() {
+            const spots = {};
+            
+            // Surabaya - Industrial
+            spots['surabaya_industrial_factory_auto'] = { discovered: 25, items: [] };
+            spots['surabaya_industrial_factory_elec'] = { discovered: 10, items: [] };
+            spots['surabaya_industrial_warehouse'] = { discovered: 20, items: [] };
+            spots['surabaya_industrial_transit_downtown'] = { discovered: 0, items: [] };
+
+            // Surabaya - Residential
+            spots['surabaya_residential_apartment'] = { discovered: 15, items: [] };
+            spots['surabaya_residential_houses'] = { discovered: 20, items: [] };
+            spots['surabaya_residential_school'] = { discovered: 10, items: [] };
+
+            // Surabaya - Downtown
+            spots['surabaya_downtown_mall'] = { discovered: 30, items: [] };
+            spots['surabaya_downtown_market'] = { discovered: 20, items: [] };
+            spots['surabaya_downtown_garage'] = { discovered: 15, items: [] };
+            spots['surabaya_downtown_shop'] = { discovered: 0, items: [] };
+            spots['surabaya_downtown_transit_industrial'] = { discovered: 0, items: [] };
+            spots['surabaya_downtown_transit_jakarta'] = { discovered: 0, items: [] };
+
+            // Jakarta - Port
+            spots['jakarta_port_port_warehouse'] = { discovered: 5, items: [] };
+            spots['jakarta_port_shipyard'] = { discovered: 0, items: [] };
+            spots['jakarta_port_container'] = { discovered: 10, items: [] };
+            spots['jakarta_port_shop'] = { discovered: 0, items: [] };
+            spots['jakarta_port_transit_surabaya'] = { discovered: 0, items: [] };
+            spots['jakarta_port_transit_bandung'] = { discovered: 0, items: [] };
+
+            // Bandung - Mountain
+            spots['bandung_mountain_resort'] = { discovered: 0, items: [] };
+            spots['bandung_mountain_outdoor_shop_exp'] = { discovered: 0, items: [] };
+            spots['bandung_mountain_shop'] = { discovered: 0, items: [] };
+            spots['bandung_mountain_transit_jakarta'] = { discovered: 0, items: [] };
+
+            return spots;
+        }
+
+        function clearOnly() {
+            if (confirm('Yakin ingin menghapus save game?')) {
+                localStorage.removeItem('scavenger_survivor_save');
+                alert('✅ Save game berhasil dihapus!');
+            }
+        }
+    </script>
+</body>
+</html>

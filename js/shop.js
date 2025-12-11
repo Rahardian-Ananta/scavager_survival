@@ -28,6 +28,11 @@ function showShopUI(cityId, spot) {
     const shelter = gameState.shelters[cityId];
     const shop = gameState.cityShops[cityId];
 
+    // Force restock if shop is empty (for old saves or first visit)
+    if (!shop.inventory || shop.inventory.length === 0) {
+        restockCityShop(cityId);
+    }
+
     clearLog();
     clearControls();
 
@@ -42,33 +47,20 @@ function showShopUI(cityId, spot) {
     ];
     log(greetings[Math.floor(Math.random() * greetings.length)] + '\n');
 
-    // SECTION 1: Sell player items
-    log('📦 JUAL BARANG ANDA:', 'amber');
-
+    // Calculate total sellable value (for button display logic)
     const sellableItems = {};
     gameState.inventory.forEach(itemId => {
         sellableItems[itemId] = (sellableItems[itemId] || 0) + 1;
     });
 
     let totalValue = 0;
-    let itemIndex = 1;
-
-    if (Object.keys(sellableItems).length > 0) {
-        for (let itemId in sellableItems) {
-            const qty = sellableItems[itemId];
-            const price = gameState.marketPrices[itemId];
-            const total = price * qty;
-            totalValue += total;
-
-            log(`${itemIndex}. ${ITEM_DATA[itemId].icon} ${ITEM_DATA[itemId].name} x${qty} → $${price}/unit = $${total}`);
-            itemIndex++;
-        }
-        log(`💰 Total: $${totalValue}\n`, 'amber');
-    } else {
-        log('(Tidak ada barang untuk dijual)\n');
+    for (let itemId in sellableItems) {
+        const qty = sellableItems[itemId];
+        const price = gameState.marketPrices[itemId];
+        totalValue += price * qty;
     }
 
-    // SECTION 2: Buy from shop
+    // SECTION: Buy from shop
     log('🛒 BELI DARI TOKO:', 'amber');
     log('[KEBUTUHAN DASAR]');
 
@@ -104,36 +96,54 @@ function showShopUI(cityId, spot) {
 
     // BUTTONS
     if (totalValue > 0) {
-        addButton('💰 Jual Semua', () => {
-            gameState.money += totalValue;
-            gameState.inventory = [];
-            gameState.inventoryWeight = 0;
-            log(`\n✓ Terjual! +$${totalValue}`, 'amber');
-            updateStatsBar();
-            saveGame();
-            setTimeout(() => showShopUI(cityId, spot), 800);
-        });
+        addButton('💰 Jual Barang', () => showSellUI(cityId, spot));
     }
 
     addButton('🛒 Beli Barang', () => showShopBuyUI(cityId, spot));
 
     if (shelter.rented) {
-        addButton('📦 Kelola Storage', () => showStorageUI(cityId, spot));
+        addButton('🚪 Masuk Kamar', () => showShelterRoomUI(cityId, spot));
         addButton('💵 Bayar Sewa', () => showRentPaymentUI(cityId, spot));
     } else {
         addButton('🏠 Sewa Tempat', () => showRentUI(cityId, spot));
     }
 
-    addButton('[K] Keluar', () => {
-        // Return to spot list
-        for (let districtId in city.districts) {
-            const district = city.districts[districtId];
-            if (district.spots.find(s => s.id === spot.id)) {
-                showSpotList(cityId, districtId);
-                return;
-            }
-        }
-    });
+    addButton('[K] Keluar', () => showCurrentLocation());
+}
+
+// NEW: Shelter Room UI
+function showShelterRoomUI(cityId, spot) {
+    const shelter = gameState.shelters[cityId];
+    clearLog();
+    clearControls();
+
+    log(`🚪 KAMAR SHELTER - ${spot.name}`, 'amber');
+    log('═══════════════════════════════════════════');
+    log('');
+    log('Anda berada di kamar yang disewa');
+    log('');
+
+    // Shelter info
+    const daysLeft = shelter.rentDue;
+    const rentType = shelter.rentType === 'daily' ? 'Harian' : 'Mingguan';
+    log(`📋 INFO SEWA:`, 'amber');
+    log(`• Tipe: ${rentType}`);
+    log(`• Sisa waktu: ${daysLeft} hari`);
+    if (shelter.unpaidDays > 0) {
+        log(`• ⚠️ Tunggakan: ${shelter.unpaidDays} hari`, 'red');
+    }
+    log('');
+
+    // Storage info
+    log(`📦 STORAGE:`, 'amber');
+    log(`• Kapasitas: ${shelter.storageWeight.toFixed(1)}/${SHELTER_STORAGE_CAPACITY}kg`);
+    log(`• Item tersimpan: ${shelter.storage.length} item`);
+
+    updateStatsBar();
+
+    addButton('📦 Kelola Storage', () => showStorageUI(cityId, spot));
+    addButton('💤 Istirahat', () => showRestUI('shelter_room', () => showShelterRoomUI(cityId, spot)));
+    addButton('[B] Keluar Kamar', () => showShopUI(cityId, spot));
 }
 
 function showShopBuyUI(cityId, spot) {
@@ -172,6 +182,75 @@ function showShopBuyUI(cityId, spot) {
         }
     });
 
+    addButton('[B] Kembali', () => showShopUI(cityId, spot));
+}
+
+function showSellUI(cityId, spot) {
+    clearLog();
+    clearControls();
+
+    log(`💰 JUAL BARANG - ${spot.name}`, 'amber');
+    log('───────────────────────────────────\n');
+
+    const sellableItems = {};
+    gameState.inventory.forEach(itemId => {
+        sellableItems[itemId] = (sellableItems[itemId] || 0) + 1;
+    });
+
+    if (Object.keys(sellableItems).length === 0) {
+        log('(Tidak ada barang untuk dijual)\n');
+        addButton('[B] Kembali', () => showShopUI(cityId, spot));
+        return;
+    }
+
+    let idx = 1;
+    for (let itemId in sellableItems) {
+        const item = ITEM_DATA[itemId];
+        const qty = sellableItems[itemId];
+        const price = gameState.marketPrices[itemId];
+        const total = price * qty;
+
+        log(`${idx}. ${item.icon} ${item.name} x${qty} → $${price}/unit = $${total}`);
+
+        // Add sell buttons for this item
+        addButton(`[${idx}] Jual 1x ${item.name} ($${price})`, () => {
+            // Remove one item from inventory
+            const invIdx = gameState.inventory.indexOf(itemId);
+            if (invIdx !== -1) {
+                gameState.inventory.splice(invIdx, 1);
+                gameState.inventoryWeight -= item.weight;
+                gameState.money += price;
+
+                log(`\n✓ Terjual: ${item.name} +$${price}`, 'amber');
+                updateStatsBar();
+                saveGame();
+                setTimeout(() => showSellUI(cityId, spot), 500);
+            }
+        });
+
+        if (qty > 1) {
+            addButton(`Jual Semua ${item.name} ($${total})`, () => {
+                // Remove all of this item
+                for (let i = 0; i < qty; i++) {
+                    const invIdx = gameState.inventory.indexOf(itemId);
+                    if (invIdx !== -1) {
+                        gameState.inventory.splice(invIdx, 1);
+                    }
+                }
+                gameState.inventoryWeight -= item.weight * qty;
+                gameState.money += total;
+
+                log(`\n✓ Terjual: ${item.name} x${qty} +$${total}`, 'amber');
+                updateStatsBar();
+                saveGame();
+                setTimeout(() => showSellUI(cityId, spot), 500);
+            });
+        }
+
+        idx++;
+    }
+
+    updateStatsBar();
     addButton('[B] Kembali', () => showShopUI(cityId, spot));
 }
 

@@ -28,7 +28,7 @@ function addGlobalNavigation(currentScreen) {
         const loc = gameState.lastLocation;
 
         if (loc.screen === 'spot_list' && loc.cityId && loc.districtId) {
-            return () => showSpotList(loc.cityId, loc.districtId);
+            return () => showCurrentLocation();
         } else if (loc.screen === 'city_map' && loc.cityId) {
             return () => showCityMap(loc.cityId);
         } else if (loc.screen === 'world_map') {
@@ -178,12 +178,13 @@ function showRestUI(currentScreen, returnCallback) {
     log('═══════════════════════════════════════════', 'amber');
     log('');
 
-    // Check if in safe location (rented shelter)
-    const hasActiveShelter = Object.values(gameState.shelters).some(s => s.rented);
-    const isInSafety = hasActiveShelter; // Could expand this to check current location
+    // Check if player is at a rented shelter in CURRENT city
+    const currentCity = gameState.lastLocation?.cityId || gameState.currentCity;
+    const currentShelter = gameState.shelters[currentCity];
+    const isInSafety = currentShelter && currentShelter.rented;
 
     if (isInSafety) {
-        log('✓ Anda berada di tempat yang aman', 'amber');
+        log('✓ Anda berada di shelter yang disewa', 'amber');
         log('Istirahat di shelter akan:');
         log('• Regenerasi +10 HP');
         log('• Tidak ada risiko');

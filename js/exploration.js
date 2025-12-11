@@ -14,7 +14,7 @@ function exploreSpot(cityId, districtId, spot) {
 
     if (progress.discovered >= spot.totalItems) {
         log('Lokasi ini sudah sepenuhnya dijelajahi!', 'amber');
-        addButton('[K] Kembali', () => showSpotList(cityId, districtId));
+        addButton('[K] Kembali', () => showCurrentLocation());
         return;
     }
 
@@ -135,7 +135,7 @@ function exploreSpot(cityId, districtId, spot) {
         });
 
         // Add navigation buttons
-        addButton('[K] Kembali', () => showSpotList(cityId, districtId));
+        addButton('[K] Kembali', () => showCurrentLocation());
 
         // Only allow exploring again if not fully explored
         if (progress.discovered < spot.totalItems) {

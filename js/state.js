@@ -59,14 +59,6 @@ let gameState = {
     }
 };
 
-// Rent prices (adjusted for game balance)
-const SHELTER_PRICES = {
-    daily: 25,    // $25/day (increased from $10)
-    weekly: 150   // $150/week (no discount, just convenience)
-};
-
-const SHELTER_STORAGE_CAPACITY = 150; // kg
-
 // ============================================
 // STATE MANAGEMENT FUNCTIONS
 // ============================================
